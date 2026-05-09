@@ -1,0 +1,43 @@
+name: Build ROM
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install RGBDS
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y rgbds
+
+      - name: Build ROM
+        run: make
+
+      - name: Upload ROM artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gb_platformer-rom
+          path: out/gb_platformer.gb
+          retention-days: 30
+
+      - name: Create Release (on tag)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: out/gb_platformer.gb
+          body: |
+            ## GB Platformer ROM
+
+            Télécharger `gb_platformer.gb` et l'ouvrir dans :
+            - [mGBA](https://mgba.io/) (recommandé)
+            - [BGB](https://bgb.bircd.org/)
+            - [Gambatte](https://github.com/sinamas/gambatte)
